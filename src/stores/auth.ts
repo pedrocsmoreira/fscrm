@@ -13,6 +13,28 @@ interface LoginCredentials {
     rememberMe: boolean
 }
 
+// Mock user database for demo purposes
+const mockUsers = [
+    {
+        id: '1',
+        email: 'admin@crm.com',
+        password: 'admin123',
+        name: 'Admin User'
+    },
+    {
+        id: '2',
+        email: 'john@crm.com',
+        password: 'password123',
+        name: 'John Doe'
+    },
+    {
+        id: '3',
+        email: 'sarah@crm.com',
+        password: 'password123',
+        name: 'Sarah Wilson'
+    }
+]
+
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const token = ref<string | null>(null)
@@ -26,12 +48,20 @@ export const useAuthStore = defineStore('auth', () => {
             // Simulate API call
             await new Promise(resolve => setTimeout(resolve, 1000))
             
-            // For demo purposes, create a mock user
-            // In a real app, you would call your authentication API
+            // Find user in mock database
+            const foundUser = mockUsers.find(u => 
+                u.email === credentials.email && u.password === credentials.password
+            )
+            
+            if (!foundUser) {
+                return { success: false, error: 'Invalid email or password' }
+            }
+            
+            // Create user object (without password)
             const mockUser: User = {
-                id: '1',
-                email: credentials.email,
-                name: credentials.email.split('@')[0]
+                id: foundUser.id,
+                email: foundUser.email,
+                name: foundUser.name
             }
 
             const mockToken = 'mock-jwt-token-' + Date.now()
