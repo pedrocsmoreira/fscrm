@@ -1,16 +1,13 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import DataTable from 'primevue/datatable'
-    import Column from 'primevue/column'
-    import Button from 'primevue/button'
-    import InputText from 'primevue/inputtext'
-    import 'primeicons/primeicons.css'
+    import LeadsDataTable from '../components/LeadsDataTable.vue'
 
     interface Lead {
         id: number
         companyName: string
         personName: string
         email: string
+        status: string
     }
 
     const leads = ref<Lead[]>([])
@@ -32,31 +29,36 @@
                     id: 1,
                     companyName: "Acme Corporation",
                     personName: "John Smith",
-                    email: "john.smith@acme.com"
+                    email: "john.smith@acme.com",
+                    status: "New"
                 },
                 {
                     id: 2,
                     companyName: "Tech Solutions Inc",
                     personName: "Sarah Johnson",
-                    email: "sarah.johnson@techsolutions.com"
+                    email: "sarah.johnson@techsolutions.com",
+                    status: "Contacted"
                 },
                 {
                     id: 3,
                     companyName: "Global Dynamics",
                     personName: "Michael Brown",
-                    email: "michael.brown@globaldynamics.com"
+                    email: "michael.brown@globaldynamics.com",
+                    status: "Qualified"
                 },
                 {
                     id: 4,
                     companyName: "Innovation Labs",
                     personName: "Emily Davis",
-                    email: "emily.davis@innovationlabs.com"
+                    email: "emily.davis@innovationlabs.com",
+                    status: "Proposal"
                 },
                 {
                     id: 5,
                     companyName: "Future Enterprises",
                     personName: "David Wilson",
-                    email: "david.wilson@futureenterprises.com"
+                    email: "david.wilson@futureenterprises.com",
+                    status: "Negotiation"
                 }
             ]
             
@@ -84,126 +86,45 @@
         console.log('Editing lead:', lead)
     }
 
-        onMounted(() => {
+    onMounted(() => {
         fetchLeads()
     })
 </script>
 
 <template>
-    <div class="leads-page">
-        <div class="page-header">
-            <h1>Leads</h1>
-            <Button 
-                icon="pi pi-refresh" 
-                label="Refresh" 
-                @click="refreshData"
-                :loading="loading"
-                class="refresh-btn"
-            />
-        </div>
-
-        <div class="table-container">
-            <div class="table-header">
-                <div class="search-container">
-                    <span class="p-input-icon-left">
-                        <i class="pi pi-search" />
-                        <InputText 
-                        v-model="globalFilter" 
-                        placeholder="Search leads..." 
-                        class="search-input"
-                        />
-                    </span>
-                </div>
-            </div>
-
-            <DataTable 
-                :value="leads" 
-                :loading="loading"
-                :paginator="true" 
-                :rows="10"
-                :rowsPerPageOptions="[5, 10, 20, 50]"
-                :globalFilter="globalFilter"
-                responsiveLayout="scroll"
-                paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} leads"
-                class="leads-table"
-            >
-                <template #empty>
-                    <div class="empty-state">
-                        <i class="pi pi-info-circle"></i>
-                        <p>No leads found.</p>
-                    </div>
-                </template>
-
-                <template #loading>
-                    <div class="loading-state">
-                        <i class="pi pi-spinner pi-spin"></i>
-                        <p>Loading leads...</p>
-                    </div>
-                </template>
-
-                <Column field="companyName" header="Company Name" sortable>
-                    <template #body="{ data }">
-                        <div class="company-cell">
-                            <i class="pi pi-building"></i>
-                            <span>{{ data.companyName }}</span>
-                        </div>
-                    </template>
-                </Column>
-
-                <Column field="personName" header="Contact Person" sortable>
-                    <template #body="{ data }">
-                        <div class="person-cell">
-                            <i class="pi pi-user"></i>
-                            <span>{{ data.personName }}</span>
-                        </div>
-                    </template>
-                </Column>
-
-                <Column field="email" header="Email" sortable>
-                    <template #body="{ data }">
-                        <div class="email-cell">
-                            <i class="pi pi-envelope"></i>
-                            <a :href="`mailto:${data.email}`" class="email-link">
-                                {{ data.email }}
-                            </a>
-                        </div>
-                    </template>
-                </Column>
-
-                <Column header="Actions" :exportable="false">
-                    <template #body="{ data }">
-                        <div class="action-buttons">
-                            <Button 
-                                icon="pi pi-eye" 
-                                class="p-button-rounded p-button-info p-button-sm"
-                                v-tooltip="'View Details'"
-                                @click="viewLead(data)"
-                            />
-                            <Button 
-                                icon="pi pi-pencil" 
-                                class="p-button-rounded p-button-success p-button-sm"
-                                v-tooltip="'Edit Lead'"
-                                @click="editLead(data)"
-                            />
-                        </div>
-                    </template>
-                </Column>
-            </DataTable>
-        </div>
+  <div class="leads-page">
+    <div class="page-header">
+      <h1>Leads</h1>
     </div>
-</template>
 
-<style scoped>
+    <div class="datatable-wrapper">
+      <LeadsDataTable
+        :leads="leads"
+        :loading="loading"
+        v-model:global-filter="globalFilter"
+        @view-lead="viewLead"
+        @edit-lead="editLead"
+        @refresh="refreshData"
+      />
+    </div>
+  </div>
+</template><style scoped>
 .leads-page {
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
+  box-sizing: border-box;
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
 }
 
 .page-header h1 {
@@ -212,85 +133,10 @@
   font-size: 2rem;
 }
 
-.refresh-btn {
-  margin-left: auto;
-}
-
-.table-container {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.datatable-wrapper {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
-}
-
-.table-header {
-  padding: 1rem;
-  border-bottom: 1px solid #e9ecef;
-  background-color: #f8f9fa;
-}
-
-.search-container {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.search-input {
-  width: 300px;
-}
-
-.leads-table {
-  border: none;
-}
-
-.company-cell,
-.person-cell,
-.email-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.email-link {
-  color: #007bff;
-  text-decoration: none;
-}
-
-.email-link:hover {
-  text-decoration: underline;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.empty-state,
-.loading-state {
-  text-align: center;
-  padding: 2rem;
-  color: #6c757d;
-}
-
-.empty-state i,
-.loading-state i {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  display: block;
-}
-
-@media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .search-input {
-    width: 100%;
-  }
-
-  .search-container {
-    width: 100%;
-  }
 }
 </style>
